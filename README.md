@@ -63,7 +63,7 @@ No mathlib, no batteries — please keep it that way.
 ## Consuming it
 
 ```python
-bazel_dep(name = "pgcatalog", version = "17.6.0")
+bazel_dep(name = "pgcatalog", version = "17.6.4")
 ```
 
 ```python
@@ -86,21 +86,10 @@ rejects a mismatch loudly rather than misbehaving quietly.
 This module genuinely models a release: `Generated.lean` comes from 17.6's own
 bootstrap files, and catalog OIDs move between majors.
 
-⚠ **The version is a convention, not an enforced constraint.** 17.6.0 carried
-`compatibility_level = 17` and claimed bzlmod would refuse to resolve a build
-mixing Postgres majors. It would not — Bazel 9 made `compatibility_level` a no-op
-and says so on every build. The attribute is gone; 17.6.0 was never published, so
-nothing depended on the claim.
-
-Concretely: a consumer *can* resolve `pgcatalog 17.6.x` next to a future
-`pgast 18.0.x` and resolution will not complain. The mismatch surfaces as a Lean
-type error if the shapes moved, or not at all if they didn't — a silently wrong
-catalog.
-
-Enforcement is owed, not done. Two candidates: an invariant in the registry's
-admission gate, which already ratchets cross-module properties of exactly this
-shape; or a per-module Lean version constant plus a consumer-side agreement test,
-so a mismatch fails by computation.
+The version alone does not stop a build from mixing Postgres majors. Bazel 9 made
+`compatibility_level` a no-op, so it is not set. The registry's admission check refuses
+a published graph that mixes majors. A build that overrides versions is outside that
+check, and could combine catalogs that do not match.
 
 ## Not included
 
@@ -109,6 +98,12 @@ one catalog module that reaches outside `Pg.Catalog` (it imports `Pg.Query.Top`)
 and it is the ancestor of the migration transition function, so it belongs with
 the migration layer rather than the model. The `Pg.Catalog` aggregator does not
 import it, so nothing here depends on it.
+
+## Working on this module
+
+[`AGENTS.md`](AGENTS.md) has the rules and commands for people and coding agents.
+[`openspec/`](openspec/README.md) says what the module does today, with the test that
+shows it, and holds the planned changes.
 
 ## Provenance
 
